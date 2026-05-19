@@ -6,6 +6,7 @@ import { SegmentSwitch } from "../components/SegmentSwitch";
 import { TagFilter } from "../components/TagFilter";
 import { WorkCard } from "../components/WorkCard";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { Header } from "../components/Header";
 
 const PAGE_SIZE = 12;
 
@@ -26,6 +27,7 @@ export function HomePage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
+  const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
 
   useEffect(() => {
     setInputValue(q);
@@ -99,44 +101,65 @@ export function HomePage() {
     setSearchParams(next);
   };
 
+  const displayedItems = useMemo(() => {
+    if (!showOnlyFavorites) {
+      return items;
+    }
+    const currentUser = localStorage.getItem("nc_currentUser");
+    if (!currentUser) return [];
+    const favs = JSON.parse(localStorage.getItem(`nc_favorites_${currentUser}`) || "[]");
+    return items.filter((item) => favs.includes(item.slug));
+  }, [items, showOnlyFavorites]);
+
   return (
-    <main className="page home-page">
-      <section className="hero">
-        <p>NC / novel and comic</p>
-        <h1>创作档案馆</h1>
-        <h2>{heroSubtitle}</h2>
-      </section>
-
-      <section className="toolbar">
-        <SegmentSwitch value={mode} onChange={setMode} />
-        <label className="search-box">
-          <span>搜索</span>
-          <input
-            placeholder="输入标题、作者、标签关键词"
-            value={inputValue}
-            onChange={(event) => setInputValue(event.target.value)}
-          />
-        </label>
-      </section>
-
-      <TagFilter tags={availableTags} activeTag={tag} onSelect={setTag} />
-
-      <section className="status-row">
-        <strong>{total}</strong>
-        <span>个作品</span>
-      </section>
-
-      {loading ? <p className="feedback">加载中...</p> : null}
-      {error ? <p className="feedback error">{error}</p> : null}
-
-      {!loading && !error ? (
-        <section className="work-grid">
-          {items.map((item) => (
-            <WorkCard key={`${item.type}:${item.slug}`} item={item} />
-          ))}
-          {!items.length ? <p className="feedback">当前没有可展示内容。</p> : null}
+    <>
+      <Header
+        onFavoritesToggle={setShowOnlyFavorites}
+        isShowingFavorites={showOnlyFavorites}
+      />
+      <main className="page home-page">
+        <section className="hero">
+          <p>NC / novel and comic</p>
+          <h1>创作档案馆</h1>
+          <h2>{heroSubtitle}</h2>
         </section>
-      ) : null}
-    </main>
+
+        <section className="toolbar">
+          <SegmentSwitch value={mode} onChange={setMode} />
+          <label className="search-box">
+            <span>搜索</span>
+            <input
+              placeholder="输入标题、作者、标签关键词"
+              value={inputValue}
+              onChange={(event) => setInputValue(event.target.value)}
+            />
+          </label>
+        </section>
+
+        <TagFilter tags={availableTags} activeTag={tag} onSelect={setTag} />
+
+        <section className="status-row">
+          <strong>{showOnlyFavorites ? displayedItems.length : total}</strong>
+          <span>个作品{showOnlyFavorites ? "（已收藏）" : ""}</span>
+        </section>
+
+        {loading ? <p className="feedback">加载中...</p> : null}
+        {error ? <p className="feedback error">{error}</p> : null}
+
+        {!loading && !error ? (
+          <section className="work-grid">
+            {displayedItems.map((item) => (
+              <WorkCard key={`${item.type}:${item.slug}`} item={item} />
+            ))}
+            {!displayedItems.length ? (
+              <p className="feedback">
+                {showOnlyFavorites ? "您的收藏夹还是空的，快去收藏作品吧！" : "当前没有可展示内容。"}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+      </main>
+    </>
   );
 }
+
