@@ -1,3 +1,5 @@
+import { useTranslation } from "../i18n";
+
 interface TagFilterProps {
   tags: string[];
   activeTag: string;
@@ -5,6 +7,8 @@ interface TagFilterProps {
 }
 
 export function TagFilter({ tags, activeTag, onSelect }: TagFilterProps) {
+  const { t, tTag } = useTranslation();
+
   if (!tags.length) {
     return null;
   }
@@ -16,7 +20,7 @@ export function TagFilter({ tags, activeTag, onSelect }: TagFilterProps) {
         className={activeTag ? "" : "active"}
         onClick={() => onSelect("")}
       >
-        全部
+        {t("all_category")}
       </button>
       {tags.map((tag) => (
         <button
@@ -25,7 +29,7 @@ export function TagFilter({ tags, activeTag, onSelect }: TagFilterProps) {
           className={tag === activeTag ? "active" : ""}
           onClick={() => onSelect(tag)}
         >
-          {tag}
+          {tTag(tag)}
         </button>
       ))}
     </div>

@@ -3,9 +3,24 @@ import { Link, useParams } from "react-router-dom";
 import { getWorkDetail } from "../api/client";
 import type { WorkDetail } from "../api/types";
 import { Header } from "../components/Header";
+import { useTranslation, Language } from "../i18n";
+
+function formatDate(input: string, lang: Language): string {
+  const date = new Date(input);
+  if (Number.isNaN(date.valueOf())) {
+    return input;
+  }
+  const locales = {
+    zh: "zh-CN",
+    en: "en-US",
+    ja: "ja-JP"
+  };
+  return new Intl.DateTimeFormat(locales[lang], { dateStyle: "medium" }).format(date);
+}
 
 export function NovelDetailPage() {
   const { slug = "" } = useParams();
+  const { t, lang } = useTranslation();
   const [detail, setDetail] = useState<WorkDetail | null>(null);
   const [error, setError] = useState("");
   const [isFavorited, setIsFavorited] = useState(false);
@@ -40,7 +55,7 @@ export function NovelDetailPage() {
 
   const handleFavoriteToggle = () => {
     if (!currentUser) {
-      alert("请先登录以收藏作品！");
+      alert(t("login_alert"));
       return;
     }
     const favs = JSON.parse(localStorage.getItem(`nc_favorites_${currentUser}`) || "[]");
@@ -59,7 +74,7 @@ export function NovelDetailPage() {
     return <p className="feedback error">{error}</p>;
   }
   if (!detail) {
-    return <p className="feedback">加载中...</p>;
+    return <p className="feedback">{t("loading")}</p>;
   }
 
   return (
@@ -73,16 +88,16 @@ export function NovelDetailPage() {
               onClick={handleFavoriteToggle}
               className={`fav-btn-action ${isFavorited ? "favorited" : ""}`}
             >
-              {isFavorited ? "❤️ 已加入书架" : "🤍 收藏本书"}
+              {isFavorited ? t("favorite_remove") : t("favorite_add")}
             </button>
           </div>
-          <p>{detail.summary || "暂无简介。"}</p>
+          <p>{detail.summary || t("summary_empty")}</p>
         </header>
 
         <section className="detail-meta">
-          <span>作者：{detail.author || "匿名作者"}</span>
-          <span>章节：{detail.chapterCount}</span>
-          <span>更新时间：{new Date(detail.updatedAt).toLocaleDateString("zh-CN")}</span>
+          <span>{t("author")}：{detail.author || t("author")}</span>
+          <span>{t("chapters")}：{detail.chapterCount}</span>
+          <span>{t("updated")}：{formatDate(detail.updatedAt, lang)}</span>
         </section>
 
         <section className="chapter-list">

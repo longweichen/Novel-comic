@@ -3,8 +3,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { getNovelChapter, getWorkDetail } from "../api/client";
 import type { NovelChapter, WorkDetail } from "../api/types";
 import { ChapterDrawer } from "../components/ChapterDrawer";
+import { useTranslation } from "../i18n";
 
 export function NovelReaderPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { slug = "", chapterId = "" } = useParams();
   const [detail, setDetail] = useState<WorkDetail | null>(null);
@@ -26,13 +28,13 @@ export function NovelReaderPage() {
       })
       .catch((err: Error) => {
         if (active) {
-          setError(err.message || "章节加载失败");
+          setError(err.message || t("chapter_load_error"));
         }
       });
     return () => {
       active = false;
     };
-  }, [slug, chapterId]);
+  }, [slug, chapterId, t]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -64,7 +66,7 @@ export function NovelReaderPage() {
     return <p className="feedback error">{error}</p>;
   }
   if (!detail || !chapter) {
-    return <p className="feedback">加载中...</p>;
+    return <p className="feedback">{t("loading")}</p>;
   }
 
   return (
@@ -72,10 +74,10 @@ export function NovelReaderPage() {
       <div className="reader-progress" style={{ transform: `scaleX(${progress})` }} />
       <header className="reader-header">
         <button type="button" onClick={() => navigate(`/novels/${slug}`)}>
-          返回
+          {t("back")}
         </button>
         <button type="button" onClick={() => setDrawerOpen(true)}>
-          目录
+          {t("toc")}
         </button>
         <span>{chapterIndexLabel}</span>
       </header>
@@ -87,14 +89,14 @@ export function NovelReaderPage() {
 
       <footer className="reader-nav">
         {chapter.prevChapterId ? (
-          <Link to={`/novels/${slug}/${chapter.prevChapterId}`}>上一章</Link>
+          <Link to={`/novels/${slug}/${chapter.prevChapterId}`}>{t("prev_chapter")}</Link>
         ) : (
-          <span className="disabled">已经是第一章</span>
+          <span className="disabled">{t("is_first_chapter")}</span>
         )}
         {chapter.nextChapterId ? (
-          <Link to={`/novels/${slug}/${chapter.nextChapterId}`}>下一章</Link>
+          <Link to={`/novels/${slug}/${chapter.nextChapterId}`}>{t("next_chapter")}</Link>
         ) : (
-          <span className="disabled">已经是最后一章</span>
+          <span className="disabled">{t("is_last_chapter")}</span>
         )}
       </footer>
 

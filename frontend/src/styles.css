@@ -68,6 +68,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.has-bg-image {
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -1154,6 +1161,95 @@ a {
 
 .fav-btn-action.favorited:hover {
   background: rgba(225, 29, 72, 0.08);
+}
+
+/* ==========================================
+   Settings & Background Image
+   ========================================== */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 50%;
+  transition: var(--transition);
+}
+
+.settings-btn:hover {
+  background: var(--panel-hover);
+  color: var(--accent);
+  transform: rotate(45deg);
+}
+
+.settings-modal .settings-title {
+  font-size: 20px;
+  margin-top: 0;
+  margin-bottom: 24px;
+  text-align: center;
+  color: var(--text);
+}
+
+.settings-section h3 {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.bg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.bg-option {
+  border: 2px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bg-option:hover {
+  border-color: var(--accent-weak);
+  transform: translateY(-2px);
+}
+
+.bg-option.active {
+  border-color: var(--accent);
+  background: var(--accent-weak);
+}
+
+.bg-preview {
+  width: 100%;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--line);
+}
+
+.default-preview {
+  background: linear-gradient(135deg, var(--bg) 0%, var(--bg-grad-1) 100%);
+}
+
+.bg-option span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 /* ==========================================

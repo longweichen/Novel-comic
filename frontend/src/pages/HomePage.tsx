@@ -7,6 +7,7 @@ import { TagFilter } from "../components/TagFilter";
 import { WorkCard } from "../components/WorkCard";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { Header } from "../components/Header";
+import { useTranslation } from "../i18n";
 
 const PAGE_SIZE = 12;
 
@@ -15,6 +16,7 @@ function detectMode(raw: string | null): CatalogMode {
 }
 
 export function HomePage() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const mode = detectMode(searchParams.get("mode"));
   const tag = searchParams.get("tag") ?? "";
@@ -80,8 +82,8 @@ export function HomePage() {
   }, [mode, q, tag]);
 
   const heroSubtitle = useMemo(
-    () => (mode === "novels" ? "小说书架" : "漫画陈列"),
-    [mode]
+    () => (mode === "novels" ? t("hero_sub_novels") : t("hero_sub_comics")),
+    [mode, t]
   );
 
   const setMode = (nextMode: CatalogMode) => {
@@ -120,16 +122,16 @@ export function HomePage() {
       <main className="page home-page">
         <section className="hero">
           <p>NC / novel and comic</p>
-          <h1>创作档案馆</h1>
+          <h1>{t("hero_title")}</h1>
           <h2>{heroSubtitle}</h2>
         </section>
 
         <section className="toolbar">
           <SegmentSwitch value={mode} onChange={setMode} />
           <label className="search-box">
-            <span>搜索</span>
+            <span>{t("search_label")}</span>
             <input
-              placeholder="输入标题、作者、标签关键词"
+              placeholder={t("search_placeholder")}
               value={inputValue}
               onChange={(event) => setInputValue(event.target.value)}
             />
@@ -140,10 +142,10 @@ export function HomePage() {
 
         <section className="status-row">
           <strong>{showOnlyFavorites ? displayedItems.length : total}</strong>
-          <span>个作品{showOnlyFavorites ? "（已收藏）" : ""}</span>
+          <span>{t("works_count")}{showOnlyFavorites ? t("works_count_fav") : ""}</span>
         </section>
 
-        {loading ? <p className="feedback">加载中...</p> : null}
+        {loading ? <p className="feedback">{t("loading")}</p> : null}
         {error ? <p className="feedback error">{error}</p> : null}
 
         {!loading && !error ? (
@@ -153,7 +155,7 @@ export function HomePage() {
             ))}
             {!displayedItems.length ? (
               <p className="feedback">
-                {showOnlyFavorites ? "您的收藏夹还是空的，快去收藏作品吧！" : "当前没有可展示内容。"}
+                {showOnlyFavorites ? t("empty_favs") : t("empty_list")}
               </p>
             ) : null}
           </section>

@@ -1,4 +1,5 @@
 import type { CatalogMode } from "../api/types";
+import { useTranslation } from "../i18n";
 
 interface SegmentSwitchProps {
   value: CatalogMode;
@@ -6,6 +7,7 @@ interface SegmentSwitchProps {
 }
 
 export function SegmentSwitch({ value, onChange }: SegmentSwitchProps) {
+  const { t } = useTranslation();
   return (
     <div className="segment-switch" role="tablist" aria-label="内容分区">
       <button
@@ -15,7 +17,7 @@ export function SegmentSwitch({ value, onChange }: SegmentSwitchProps) {
         className={value === "novels" ? "active" : ""}
         onClick={() => onChange("novels")}
       >
-        小说
+        {t("novels_tab")}
       </button>
       <button
         type="button"
@@ -24,7 +26,7 @@ export function SegmentSwitch({ value, onChange }: SegmentSwitchProps) {
         className={value === "comics" ? "active" : ""}
         onClick={() => onChange("comics")}
       >
-        漫画
+        {t("comics_tab")}
       </button>
     </div>
   );
