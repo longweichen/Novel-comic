@@ -38,10 +38,10 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     localStorage.setItem("nc_bg_preference", id);
     
     if (id === "none") {
-      document.body.style.backgroundImage = "";
+      document.body.style.removeProperty("--bg-image");
       document.body.classList.remove("has-bg-image");
     } else {
-      document.body.style.backgroundImage = `url('${url}')`;
+      document.body.style.setProperty("--bg-image", `url('${url}')`);
       document.body.classList.add("has-bg-image");
     }
   };

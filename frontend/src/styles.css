@@ -56,22 +56,36 @@ html,
 body,
 #root {
   margin: 0;
-  min-height: 100%;
+  min-height: 100vh;
+}
+
+html,
+body {
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
-  background: radial-gradient(circle at top right, var(--bg-grad-1) 0%, var(--bg) 65%);
-  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
-body.has-bg-image {
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at top right, var(--bg-grad-1) 0%, var(--bg) 65%);
+  pointer-events: none;
+}
+
+body.has-bg-image::before {
+  background-image: var(--bg-image);
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
   background-repeat: no-repeat;
 }
 
@@ -493,6 +507,7 @@ a {
 /* Reader Pages Shared */
 .reader-page {
   max-width: 800px;
+  min-height: 100vh;
 }
 
 .reader-progress {
@@ -1281,4 +1296,3 @@ a {
     grid-column: 2;
   }
 }
-

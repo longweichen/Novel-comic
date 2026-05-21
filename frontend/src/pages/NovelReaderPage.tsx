@@ -51,6 +51,53 @@ export function NovelReaderPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (drawerOpen) {
+      return;
+    }
+
+    const scrollPageBy = (delta: number) => {
+      document.documentElement.scrollTop += delta;
+      document.body.scrollTop += delta;
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.target instanceof Element && event.target.closest(".chapter-drawer")) {
+        return;
+      }
+      event.preventDefault();
+      scrollPageBy(event.deltaY);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) {
+        return;
+      }
+      const pageStep = Math.max(240, window.innerHeight * 0.82);
+      const lineStep = 80;
+      const keySteps: Record<string, number> = {
+        ArrowDown: lineStep,
+        ArrowUp: -lineStep,
+        PageDown: pageStep,
+        PageUp: -pageStep,
+        " ": event.shiftKey ? -pageStep : pageStep,
+      };
+      const delta = keySteps[event.key];
+      if (delta === undefined) {
+        return;
+      }
+      event.preventDefault();
+      scrollPageBy(delta);
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [drawerOpen]);
+
   const chapterIndexLabel = useMemo(() => {
     if (!detail || !chapter) {
       return "";
@@ -83,7 +130,6 @@ export function NovelReaderPage() {
       </header>
 
       <article className="novel-body">
-        <h1>{chapter.title}</h1>
         <div dangerouslySetInnerHTML={{ __html: chapter.html }} />
       </article>
 

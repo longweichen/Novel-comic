@@ -47,7 +47,7 @@ function ReaderImage({ src, alt, t }: ReaderImageProps) {
 }
 
 export function ComicReaderPage() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const navigate = useNavigate();
   const { slug = "", chapterId = "" } = useParams();
   const [detail, setDetail] = useState<WorkDetail | null>(null);
@@ -94,6 +94,53 @@ export function ComicReaderPage() {
       });
   }, [chapter?.nextChapterId, slug]);
 
+  useEffect(() => {
+    if (drawerOpen) {
+      return;
+    }
+
+    const scrollPageBy = (delta: number) => {
+      document.documentElement.scrollTop += delta;
+      document.body.scrollTop += delta;
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.target instanceof Element && event.target.closest(".chapter-drawer")) {
+        return;
+      }
+      event.preventDefault();
+      scrollPageBy(event.deltaY);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) {
+        return;
+      }
+      const pageStep = Math.max(240, window.innerHeight * 0.82);
+      const lineStep = 80;
+      const keySteps: Record<string, number> = {
+        ArrowDown: lineStep,
+        ArrowUp: -lineStep,
+        PageDown: pageStep,
+        PageUp: -pageStep,
+        " ": event.shiftKey ? -pageStep : pageStep,
+      };
+      const delta = keySteps[event.key];
+      if (delta === undefined) {
+        return;
+      }
+      event.preventDefault();
+      scrollPageBy(delta);
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [drawerOpen]);
+
   const chapterIndexLabel = useMemo(() => {
     if (!detail || !chapter) {
       return "";
@@ -127,7 +174,12 @@ export function ComicReaderPage() {
       <section className="comic-page-stack">
         <h1>{chapter.title}</h1>
         {chapter.imageUrls.map((url, index) => (
-          <ReaderImage key={`${url}:${index}`} src={url} alt={`${chapter.title} ${index + 1}`} t={t} />
+          <ReaderImage
+            key={`${url}:${index}`}
+            src={url}
+            alt={lang === "zh" ? `${chapter.title} 第${index + 1}页` : `${chapter.title} - Page ${index + 1}`}
+            t={t}
+          />
         ))}
       </section>
 

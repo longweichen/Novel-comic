@@ -11,7 +11,7 @@ export function AppRoutes() {
   useEffect(() => {
     const bg = localStorage.getItem("nc_bg_preference") || "none";
     if (bg !== "none") {
-      document.body.style.backgroundImage = `url('/backgrounds/${bg}.png')`;
+      document.body.style.setProperty("--bg-image", `url('/backgrounds/${bg}.png')`);
       document.body.classList.add("has-bg-image");
     }
 
